@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missing Layer — Design Maturity Assessment</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --bg: #0A0A0F;
+    --bg-card: #13131A;
+    --bg-hover: #1A1A24;
+    --accent: #6C5CE7;
+    --accent-light: #A29BFE;
+    --accent-glow: rgba(108, 92, 231, 0.15);
+    --text: #E8E8ED;
+    --text-secondary: #8888A0;
+    --text-muted: #55556A;
+    --border: #2A2A3A;
+    --success: #00B894;
+    --warning: #FDCB6E;
+    --danger: #E17055;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── LANDING PAGE ─── */
+  .landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing::before {
+    content: '';
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .logo span {
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin: 0 12px;
+  }
+
+  .landing h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 720px;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+    letter-spacing: -0.02em;
+  }
+  .landing h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .landing p.subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 16px 36px;
+    border: none;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    background: var(--accent-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(108, 92, 231, 0.35);
+  }
+  .btn-primary svg { transition: transform 0.25s; }
+  .btn-primary:hover svg { transform: translateX(3px); }
+
+  .landing-features {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 4rem;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .landing-features .feat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .landing-features .feat svg { color: var(--accent-light); flex-shrink: 0; }
+
+  /* ─── SURVEY CONTAINER ─── */
+  .survey-container {
+    display: none;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+  }
+
+  /* Top nav */
+  .survey-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2rem;
+    z-index: 90;
+    background: rgba(10, 10, 15, 0.85);
+    backdrop-filter: blur(12px);
+  }
+  .survey-logo {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .survey-progress-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Question slide */
+  .question-slide {
+    display: none;
+    min-height: 100vh;
+    padding: 6rem 2rem 3rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: 700px;
+    margin: 0 auto;
+    animation: fadeUp 0.4s ease;
+  }
+  .question-slide.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    background: var(--accent-glow);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    padding: 6px 14px;
+    border-radius: 30px;
+    margin-bottom: 1.5rem;
+  }
+
+  .question-slide h2 {
+    font-size: clamp(1.2rem, 3vw, 1.55rem);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    max-width: 620px;
+    color: var(--text);
+  }
+
+  .options-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-family: inherit;
+  }
+  .option-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+  }
+  .option-btn.selected {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+  }
+
+  .option-key {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    margin-top: 1px;
+  }
+  .option-btn.selected .option-key {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Nav buttons */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-top: 2.5rem;
+    gap: 1rem;
+  }
+
+  .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-family: inherit;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+  }
+  .btn-back {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+  }
+  .btn-back:hover { border-color: var(--text-secondary); color: var(--text); }
+  .btn-back:disabled { opacity: 0; pointer-events: none; }
+
+  .btn-next {
+    background: var(--accent);
+    color: #fff;
+    margin-left: auto;
+  }
+  .btn-next:hover { background: var(--accent-light); transform: translateY(-1px); }
+  .btn-next:disabled { opacity: 0.35; pointer-events: none; }
+
+  .btn-submit {
+    background: var(--success);
+    color: #fff;
+    font-weight: 600;
+    padding: 14px 32px;
+    margin-left: auto;
+  }
+  .btn-submit:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* Keyboard hint */
+  .keyboard-hint {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .keyboard-hint kbd {
+    display: inline-block;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    font-family: inherit;
+    margin: 0 2px;
+  }
+
+  /* ─── RESULTS PAGE ─── */
+  .results-container {
+    display: none;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+    max-width: 880px;
+    margin: 0 auto;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+  .results-header .logo { margin-bottom: 1.5rem; }
+
+  .score-display {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+  }
+  .score-number {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .score-max {
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .maturity-level-badge {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 30px;
+    margin-bottom: 1.5rem;
+  }
+  .level-1 { background: rgba(225, 112, 85, 0.15); color: var(--danger); border: 1px solid rgba(225, 112, 85, 0.3); }
+  .level-2 { background: rgba(253, 203, 110, 0.12); color: var(--warning); border: 1px solid rgba(253, 203, 110, 0.25); }
+  .level-3 { background: rgba(162, 155, 254, 0.12); color: var(--accent-light); border: 1px solid rgba(162, 155, 254, 0.25); }
+  .level-4 { background: rgba(0, 184, 148, 0.12); color: var(--success); border: 1px solid rgba(0, 184, 148, 0.25); }
+  .level-5 { background: rgba(0, 184, 148, 0.2); color: var(--success); border: 1px solid rgba(0, 184, 148, 0.4); }
+
+  .results-summary {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  /* Radar chart */
+  .chart-section {
+    margin: 3rem 0;
+    display: flex;
+    justify-content: center;
+  }
+  .radar-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 500px;
+  }
+  canvas#radarChart {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Dimension cards */
+  .dimensions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 2rem 0;
+  }
+  @media (max-width: 600px) {
+    .dimensions-grid { grid-template-columns: 1fr; }
+  }
+
+  .dim-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .dim-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .dim-card h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .dim-card .dim-level {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .dim-card .dim-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+  .dim-card .dim-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  /* Archetype section */
+  .archetype-card {
+    background: var(--accent-glow);
+    border: 1px solid rgba(108, 92, 231, 0.2);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .archetype-card h3 {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 0.75rem;
+  }
+  .archetype-card .archetype-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .archetype-card p {
+    color: var(--text-secondary);
+    line-height: 1.65;
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 0.95rem;
+  }
+
+  /* Insights */
+  .insight-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 1.5rem 0;
+  }
+  @media (max-width: 600px) { .insight-row { grid-template-columns: 1fr; } }
+
+  .insight-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .insight-card .label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+  .insight-card .value {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .insight-card p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  .insight-card.strength .value { color: var(--success); }
+  .insight-card.weakness .value { color: var(--warning); }
+
+  /* Recommendation */
+  .recommendation-card {
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+  }
+  .recommendation-card .label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-light);
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+  .recommendation-card p {
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* CTA section */
+  .cta-section {
+    margin: 3rem 0 2rem;
+    text-align: center;
+  }
+  .cta-section h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .cta-section p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .cta-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  @media (max-width: 600px) { .cta-cards { grid-template-columns: 1fr; } }
+
+  .cta-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .cta-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .cta-card.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .cta-card.primary:hover {
+    background: var(--accent-light);
+    box-shadow: 0 8px 30px rgba(108, 92, 231, 0.35);
+  }
+  .cta-card h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .cta-card p {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0;
+  }
+  .cta-card.primary p { color: rgba(255,255,255,0.8); }
+
+  /* Email modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2.5rem;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    animation: fadeUp 0.3s ease;
+  }
+  .modal h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .modal p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.55;
+  }
+  .modal input[type="email"] {
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    margin-bottom: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input[type="email"]:focus { border-color: var(--accent); }
+  .modal input[type="email"]::placeholder { color: var(--text-muted); }
+  .modal .btn-primary { width: 100%; justify-content: center; }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    font-family: inherit;
+  }
+  .modal-close:hover { color: var(--text-secondary); }
+
+  /* Footer */
+  .results-footer {
+    text-align: center;
+    padding: 2rem 0 3rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  .results-footer p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .results-footer a {
+    color: var(--accent-light);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ LANDING PAGE ═══════ -->
+<section class="landing" id="landing">
+  <div class="logo"><span></span> MISSING LAYER <span></span></div>
+  <h1>How mature is your <em>design function</em>, really?</h1>
+  <p class="subtitle">Most scale-ups have designers. Few have design leadership. Take our 7-minute assessment and discover where your company stands across 5 critical dimensions.</p>
+  <button class="btn-primary" onclick="startSurvey()">
+    Take the Assessment
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </button>
+  <div class="landing-features">
+    <div class="feat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      7 minutes
+    </div>
+    <div class="feat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      29 diagnostic questions
+    </div>
+    <div class="feat">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Instant results with radar chart
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SURVEY ═══════ -->
+<section class="survey-container" id="survey">
+  <div class="progress-bar" id="progressBar"></div>
+  <nav class="survey-nav">
+    <div class="survey-logo">Missing Layer</div>
+    <div class="survey-progress-text" id="progressText">1 / 29</div>
+  </nav>
+  <div id="questionSlides"></div>
+</section>
+
+<!-- ═══════ RESULTS ═══════ -->
+<section class="results-container" id="results"></section>
+
+<!-- ═══════ EMAIL MODAL ═══════ -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <h3>Get Your Full Report</h3>
+    <p>We'll send a detailed PDF with your radar chart, dimension breakdowns, and specific recommendations for your company stage.</p>
+    <input type="email" id="emailInput" placeholder="your@email.com">
+    <button class="btn-primary" onclick="submitEmail()">Send My Report</button>
+    <button class="modal-close" onclick="closeModal()">Maybe later</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA: All questions from the framework
+// ═══════════════════════════════════
+const sections = [
+  {
+    id: 'about',
+    title: 'About You',
+    scored: false,
+    questions: [
+      {
+        id: 'q0_1',
+        text: 'What is your role?',
+        options: [
+          { label: 'Designer / Senior Designer', value: 'designer' },
+          { label: 'Design Manager / Head of Design', value: 'design_lead' },
+          { label: 'Product Manager / Head of Product', value: 'product' },
+          { label: 'CEO / Founder', value: 'ceo' },
+          { label: 'CTO / VP Engineering', value: 'cto' },
+          { label: 'Other', value: 'other' }
+        ]
+      },
+      {
+        id: 'q0_2',
+        text: 'How many people work at your company?',
+        options: [
+          { label: '1\u201310', value: '1-10' },
+          { label: '11\u201330', value: '11-30' },
+          { label: '31\u201350', value: '31-50' },
+          { label: '51\u2013150', value: '51-150' },
+          { label: '151\u2013500', value: '151-500' },
+          { label: '500+', value: '500+' }
+        ]
+      },
+      {
+        id: 'q0_3',
+        text: 'What stage is your company?',
+        options: [
+          { label: 'Pre-seed / Seed', value: 'seed' },
+          { label: 'Series A', value: 'series_a' },
+          { label: 'Series B', value: 'series_b' },
+          { label: 'Series C+', value: 'series_c' },
+          { label: 'Bootstrapped / Profitable', value: 'bootstrapped' },
+          { label: 'Not sure', value: 'unsure' }
+        ]
+      },
+      {
+        id: 'q0_4',
+        text: 'How many designers are on your team?',
+        options: [
+          { label: '0 (no dedicated designers)', value: '0' },
+          { label: '1', value: '1' },
+          { label: '2\u20134', value: '2-4' },
+          { label: '5\u201310', value: '5-10' },
+          { label: '11+', value: '11+' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'strategic',
+    title: 'Strategic Influence',
+    scored: true,
+    questions: [
+      {
+        id: 'q1_1',
+        text: 'When a new product feature is being scoped, at what point does a designer get involved?',
+        options: [
+          { label: 'After the requirements are written and specs are ready', pts: 1 },
+          { label: 'During requirements definition, to provide input on the UI', pts: 2 },
+          { label: 'During discovery, alongside PM, to shape what gets built', pts: 4 },
+          { label: 'From the very beginning \u2014 design co-owns the problem definition with PM', pts: 5 }
+        ]
+      },
+      {
+        id: 'q1_2',
+        text: 'Does your design team have its own goals, OKRs, or success metrics tied to business outcomes?',
+        options: [
+          { label: 'No \u2014 designers are measured by output (screens shipped, tasks completed)', pts: 1 },
+          { label: 'There are some design-specific metrics, but they\u2019re not tied to business outcomes', pts: 2 },
+          { label: 'Design has metrics (like usability scores or NPS) that loosely connect to business goals', pts: 3 },
+          { label: 'Design has clear OKRs directly tied to business outcomes like activation, retention, or revenue', pts: 5 }
+        ]
+      },
+      {
+        id: 'q1_3',
+        text: 'Think about the last significant product decision that involved a tradeoff. Who made the final call?',
+        options: [
+          { label: 'Engineering or the CTO, based on technical feasibility', pts: 1 },
+          { label: 'Product management, based on the roadmap priorities', pts: 2 },
+          { label: 'It was a discussion between PM, design, and engineering, but PM had final say', pts: 3 },
+          { label: 'It was a genuine negotiation where design\u2019s perspective carried equal weight', pts: 5 }
+        ]
+      },
+      {
+        id: 'q1_4',
+        text: 'Has a design insight ever directly changed a roadmap priority or killed a planned feature?',
+        options: [
+          { label: 'No, never', pts: 1 },
+          { label: 'Maybe once, but it was exceptional', pts: 2 },
+          { label: 'It happens occasionally', pts: 3 },
+          { label: 'It happens regularly \u2014 design insight is an expected input to roadmap decisions', pts: 5 }
+        ]
+      },
+      {
+        id: 'q1_5',
+        text: 'Is there someone with a design background in executive or strategic leadership meetings?',
+        options: [
+          { label: 'No \u2014 design is not represented at that level', pts: 1 },
+          { label: 'Occasionally, when the topic is design-specific', pts: 2 },
+          { label: 'A design leader attends most strategic meetings', pts: 4 },
+          { label: 'A design leader is a core participant who shapes strategy alongside other execs', pts: 5 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'team',
+    title: 'Team Architecture',
+    scored: true,
+    questions: [
+      {
+        id: 'q2_1',
+        text: 'Who is the most senior design person in the company?',
+        options: [
+          { label: 'A junior or mid-level IC designer', pts: 1 },
+          { label: 'A senior IC designer who also handles some leadership tasks informally', pts: 2 },
+          { label: 'A design lead or manager with direct reports', pts: 3 },
+          { label: 'A Head of Design / VP Design / Director with strategic authority', pts: 5 }
+        ]
+      },
+      {
+        id: 'q2_2',
+        text: 'Where does design sit in the organizational structure?',
+        options: [
+          { label: 'Under engineering, reporting to the CTO or an engineering manager', pts: 1 },
+          { label: 'Under product, reporting to the Head of Product or a PM lead', pts: 2 },
+          { label: 'As a standalone function with its own reporting line', pts: 4 },
+          { label: 'As a peer function to product and engineering, with a leader at the same level', pts: 5 }
+        ]
+      },
+      {
+        id: 'q2_3',
+        text: 'What is the approximate ratio of designers to engineers in your product team?',
+        options: [
+          { label: '1 designer for every 15+ engineers (or no dedicated designer)', pts: 1 },
+          { label: '1 designer for every 8\u201315 engineers', pts: 2 },
+          { label: '1 designer for every 5\u20138 engineers', pts: 3 },
+          { label: '1 designer for every 3\u20135 engineers', pts: 5 }
+        ]
+      },
+      {
+        id: 'q2_4',
+        text: 'Is there a career ladder or growth framework for designers at your company?',
+        options: [
+          { label: 'No \u2014 there\u2019s no defined career path for designers', pts: 1 },
+          { label: 'There\u2019s an informal understanding of junior/mid/senior, but nothing documented', pts: 2 },
+          { label: 'There\u2019s a documented ladder, but it\u2019s borrowed from engineering or generic', pts: 3 },
+          { label: 'There\u2019s a design-specific career framework with clear levels and growth paths', pts: 5 }
+        ]
+      },
+      {
+        id: 'q2_5',
+        text: 'How are designers hired at your company?',
+        options: [
+          { label: 'The founder/CEO or a non-design manager makes the hiring decision', pts: 1 },
+          { label: 'A PM or engineering lead runs the process with some design input', pts: 2 },
+          { label: 'A senior designer leads the screening, but a non-design manager makes the final decision', pts: 3 },
+          { label: 'A design leader owns the full hiring pipeline: JD, screening, portfolio review, offer', pts: 5 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'operations',
+    title: 'Operational Excellence',
+    scored: true,
+    questions: [
+      {
+        id: 'q3_1',
+        text: 'Does your company have a design system?',
+        options: [
+          { label: 'No \u2014 designers start from scratch for each project', pts: 1 },
+          { label: 'There\u2019s a Figma component library, but it\u2019s not maintained or widely used', pts: 2 },
+          { label: 'There\u2019s a design system designers use, but engineering has a separate implementation', pts: 3 },
+          { label: 'There\u2019s a shared design system that both design and engineering use, with governance', pts: 5 }
+        ]
+      },
+      {
+        id: 'q3_2',
+        text: 'How does design-to-engineering handoff work?',
+        options: [
+          { label: 'Designers share a Figma link \u2014 engineers interpret it however they can', pts: 1 },
+          { label: 'There\u2019s a handoff process, but it frequently leads to back-and-forth', pts: 2 },
+          { label: 'Handoff is structured with specs and annotations, but gaps happen', pts: 3 },
+          { label: 'Handoff is systematic and reliable \u2014 QA includes design fidelity checks', pts: 5 }
+        ]
+      },
+      {
+        id: 'q3_3',
+        text: 'How often does your team conduct user research?',
+        options: [
+          { label: 'Never or almost never', pts: 1 },
+          { label: 'Occasionally, for big projects or when someone pushes for it', pts: 2 },
+          { label: 'Regularly for some product areas, but not as a consistent practice', pts: 3 },
+          { label: 'Continuously \u2014 there\u2019s a research practice that feeds ongoing decisions', pts: 5 }
+        ]
+      },
+      {
+        id: 'q3_4',
+        text: 'Does your team have regular design reviews or critique sessions?',
+        options: [
+          { label: 'No \u2014 feedback happens ad-hoc in Slack or meetings', pts: 1 },
+          { label: 'We have informal reviews, but they\u2019re inconsistent', pts: 2 },
+          { label: 'We have scheduled reviews, but quality and attendance vary', pts: 3 },
+          { label: 'We have a structured critique practice with clear format and psychological safety', pts: 5 }
+        ]
+      },
+      {
+        id: 'q3_5',
+        text: 'If a new designer joined your team tomorrow, how long would it take them to be productive?',
+        options: [
+          { label: 'Months \u2014 there\u2019s no onboarding documentation', pts: 1 },
+          { label: 'Several weeks \u2014 someone would walk them through things informally', pts: 2 },
+          { label: 'A few weeks \u2014 there\u2019s some documentation and a buddy system', pts: 3 },
+          { label: 'Under two weeks \u2014 there\u2019s a clear onboarding process and a design wiki', pts: 5 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'reputation',
+    title: 'Cross-Functional Reputation',
+    scored: true,
+    questions: [
+      {
+        id: 'q4_1',
+        text: 'How would most engineers at your company describe the design team?',
+        options: [
+          { label: '\u201CThey make things look nice\u201D or \u201CThey slow us down\u201D', pts: 1 },
+          { label: '\u201CThey give us mockups and we build them\u201D', pts: 2 },
+          { label: '\u201CWe collaborate with them on features\u201D', pts: 3 },
+          { label: '\u201CThey\u2019re strategic partners who help us understand what to build and why\u201D', pts: 5 }
+        ]
+      },
+      {
+        id: 'q4_2',
+        text: 'When a customer complaint comes in about the product experience, what happens?',
+        options: [
+          { label: 'Engineering or support handles it \u2014 design isn\u2019t involved', pts: 1 },
+          { label: 'Someone might mention it to a designer eventually', pts: 2 },
+          { label: 'Design gets looped in for UX-related issues', pts: 3 },
+          { label: 'Design is part of the first-response team, with access to support data', pts: 5 }
+        ]
+      },
+      {
+        id: 'q4_3',
+        text: 'Do non-design leaders use design-related language in their own work?',
+        options: [
+          { label: 'No \u2014 UX vocabulary lives only within the design team', pts: 1 },
+          { label: 'Occasionally, usually when parroting something a designer said', pts: 2 },
+          { label: 'Some leaders have internalized design thinking and reference it naturally', pts: 4 },
+          { label: 'User experience is part of the shared company vocabulary', pts: 5 }
+        ]
+      },
+      {
+        id: 'q4_4',
+        text: 'Does the design team need to "sell" the value of design internally?',
+        options: [
+          { label: 'Constantly \u2014 design has to justify its existence and fight for resources', pts: 1 },
+          { label: 'Frequently \u2014 people say they value design but don\u2019t prioritize it', pts: 2 },
+          { label: 'Sometimes \u2014 design\u2019s value is recognized by most, but there are holdouts', pts: 3 },
+          { label: 'Rarely \u2014 design\u2019s value is well-established and teams proactively seek input', pts: 5 }
+        ]
+      },
+      {
+        id: 'q4_5',
+        text: 'Think about the last all-hands or company meeting. Was design or UX mentioned?',
+        options: [
+          { label: 'No \u2014 design was not referenced at all', pts: 1 },
+          { label: 'Briefly, in the context of a feature that shipped', pts: 2 },
+          { label: 'Yes, as part of product updates or team highlights', pts: 3 },
+          { label: 'Yes, as a strategic topic \u2014 leadership discussed UX as a competitive advantage', pts: 5 }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'growth',
+    title: 'Growth Capacity',
+    scored: true,
+    questions: [
+      {
+        id: 'q5_1',
+        text: 'Is there a written design strategy or vision that the team can articulate?',
+        options: [
+          { label: 'No \u2014 the team works project-to-project without a broader vision', pts: 1 },
+          { label: 'There\u2019s an informal sense of direction, but nothing documented', pts: 2 },
+          { label: 'There\u2019s a documented design strategy, but it\u2019s not regularly referenced', pts: 3 },
+          { label: 'There\u2019s a living design strategy that connects to company goals and guides decisions', pts: 5 }
+        ]
+      },
+      {
+        id: 'q5_2',
+        text: 'How would you describe designer retention on the team?',
+        options: [
+          { label: 'Designers leave frequently \u2014 average tenure is under a year', pts: 1 },
+          { label: 'Some turnover \u2014 people stay 1\u20132 years, then move on', pts: 2 },
+          { label: 'Stable \u2014 most designers stay 2+ years', pts: 4 },
+          { label: 'Strong \u2014 designers stay, grow, and the team attracts top talent', pts: 5 }
+        ]
+      },
+      {
+        id: 'q5_3',
+        text: 'Do designers have access to professional development?',
+        options: [
+          { label: 'No \u2014 there\u2019s no investment in designer growth', pts: 1 },
+          { label: 'Informally \u2014 designers learn on their own time', pts: 2 },
+          { label: 'There\u2019s some budget, but it\u2019s not well-structured', pts: 3 },
+          { label: 'There\u2019s a clear professional development program with budget and mentorship', pts: 5 }
+        ]
+      },
+      {
+        id: 'q5_4',
+        text: 'If the most senior designer left tomorrow, what would happen?',
+        options: [
+          { label: 'Chaos \u2014 that person holds everything together', pts: 1 },
+          { label: 'A major setback \u2014 knowledge and relationships would be lost', pts: 2 },
+          { label: 'Disruption, but the team could continue because processes exist', pts: 4 },
+          { label: 'Manageable \u2014 the systems and culture are resilient enough', pts: 5 }
+        ]
+      },
+      {
+        id: 'q5_5',
+        text: 'Is your design team actively experimenting with AI tools?',
+        options: [
+          { label: 'No \u2014 we haven\u2019t explored AI tools for design', pts: 1 },
+          { label: 'A few individuals are trying things, but no team-level adoption', pts: 2 },
+          { label: 'We use some AI tools but it\u2019s not systematic', pts: 3 },
+          { label: 'We\u2019ve integrated AI tools into our workflow and are actively evolving how we use them', pts: 5 }
+        ]
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+const allQuestions = [];
+sections.forEach(s => {
+  s.questions.forEach(q => {
+    allQuestions.push({ ...q, sectionId: s.id, sectionTitle: s.title, scored: s.scored });
+  });
+});
+
+const totalQuestions = allQuestions.length;
+let currentIndex = 0;
+const answers = {};
+
+// ═══════════════════════════════════
+//  BUILD QUESTION SLIDES
+// ═══════════════════════════════════
+function buildSlides() {
+  const container = document.getElementById('questionSlides');
+  const keys = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+  allQuestions.forEach((q, idx) => {
+    const slide = document.createElement('div');
+    slide.className = 'question-slide';
+    slide.id = `slide-${idx}`;
+
+    const isLast = idx === totalQuestions - 1;
+
+    slide.innerHTML = `
+      <div class="section-badge">${q.sectionTitle}</div>
+      <h2>${q.text}</h2>
+      <div class="options-list">
+        ${q.options.map((opt, oi) => `
+          <button class="option-btn" data-qi="${idx}" data-oi="${oi}"
+            onclick="selectOption(${idx}, ${oi})">
+            <span class="option-key">${keys[oi]}</span>
+            <span>${opt.label}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-nav btn-back" ${idx === 0 ? 'disabled' : ''} onclick="goTo(${idx - 1})">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back
+        </button>
+        ${isLast ? `
+          <button class="btn-nav btn-submit" id="submitBtn" disabled onclick="submitSurvey()">
+            See My Results
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+        ` : `
+          <button class="btn-nav btn-next" id="nextBtn-${idx}" disabled onclick="goTo(${idx + 1})">
+            Next
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        `}
+      </div>
+      <div class="keyboard-hint">Press <kbd>A</kbd>\u2013<kbd>${keys[q.options.length - 1]}</kbd> to select &middot; <kbd>Enter</kbd> to continue</div>
+    `;
+    container.appendChild(slide);
+  });
+}
+
+function selectOption(qi, oi) {
+  answers[qi] = oi;
+
+  // Update visual
+  document.querySelectorAll(`.option-btn[data-qi="${qi}"]`).forEach(b => b.classList.remove('selected'));
+  document.querySelector(`.option-btn[data-qi="${qi}"][data-oi="${oi}"]`).classList.add('selected');
+
+  // Enable next/submit
+  const isLast = qi === totalQuestions - 1;
+  if (isLast) {
+    document.getElementById('submitBtn').disabled = false;
+  } else {
+    const nextBtn = document.getElementById(`nextBtn-${qi}`);
+    if (nextBtn) nextBtn.disabled = false;
+  }
+
+  // Auto-advance after short delay (if not last)
+  if (!isLast) {
+    setTimeout(() => goTo(qi + 1), 350);
+  }
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= totalQuestions) return;
+  document.querySelectorAll('.question-slide').forEach(s => s.classList.remove('active'));
+  document.getElementById(`slide-${idx}`).classList.add('active');
+  currentIndex = idx;
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = ((currentIndex + 1) / totalQuestions) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${currentIndex + 1} / ${totalQuestions}`;
+}
+
+// ═══════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ═══════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('survey').style.display === 'none') return;
+  if (document.getElementById('emailModal').classList.contains('active')) return;
+
+  const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4, 'f': 5 };
+  const k = e.key.toLowerCase();
+
+  if (keyMap[k] !== undefined) {
+    const q = allQuestions[currentIndex];
+    if (keyMap[k] < q.options.length) {
+      selectOption(currentIndex, keyMap[k]);
+    }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (currentIndex === totalQuestions - 1) {
+      if (answers[currentIndex] !== undefined) submitSurvey();
+    } else if (answers[currentIndex] !== undefined) {
+      goTo(currentIndex + 1);
+    }
+  } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    if (currentIndex > 0) goTo(currentIndex - 1);
+  }
+});
+
+// ═══════════════════════════════════
+//  START SURVEY
+// ═══════════════════════════════════
+function startSurvey() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('survey').style.display = 'block';
+
+  // Restore previously selected answers
+  for (const [qi, oi] of Object.entries(answers)) {
+    const btn = document.querySelector(`.option-btn[data-qi="${qi}"][data-oi="${oi}"]`);
+    if (btn) btn.classList.add('selected');
+    const nextBtn = document.getElementById(`nextBtn-${qi}`);
+    if (nextBtn) nextBtn.disabled = false;
+  }
+
+  goTo(0);
+}
+
+// ═══════════════════════════════════
+//  SCORING & RESULTS
+// ═══════════════════════════════════
+const dimensionNames = ['Strategic Influence', 'Team Architecture', 'Operational Excellence', 'Cross-Functional Reputation', 'Growth Capacity'];
+const dimensionColors = ['#6C5CE7', '#00B894', '#FDCB6E', '#E17055', '#A29BFE'];
+
+const levelNames = ['Absent', 'Reactive', 'Emerging', 'Established', 'Strategic'];
+const levelDescriptions = [
+  'We have designers, but no design function.',
+  'Design gets invited to meetings, but only after decisions are made.',
+  'Design has a seat at the table, but it\u2019s wobbly.',
+  'Design is a strategic partner, with systems that work.',
+  'The CEO considers UX a competitive advantage and acts accordingly.'
+];
+
+function ptsToLevel(pts) {
+  if (pts <= 9) return 1;
+  if (pts <= 13) return 2;
+  if (pts <= 18) return 3;
+  if (pts <= 22) return 4;
+  return 5;
+}
+
+function computeScores() {
+  const scoredSections = sections.filter(s => s.scored);
+  const dimScores = [];
+  let qOffset = sections[0].questions.length; // skip "about" section
+
+  scoredSections.forEach(sec => {
+    let total = 0;
+    sec.questions.forEach((q, qi) => {
+      const globalIdx = qOffset + qi;
+      const selectedOi = answers[globalIdx];
+      if (selectedOi !== undefined) {
+        total += q.options[selectedOi].pts;
+      }
+    });
+    dimScores.push({ name: sec.title, pts: total, level: ptsToLevel(total) });
+    qOffset += sec.questions.length;
+  });
+
+  const avgLevel = dimScores.reduce((a, d) => a + d.level, 0) / dimScores.length;
+  const overall = Math.round(avgLevel * 2) / 2; // round to 0.5
+  const overallLevel = Math.round(overall);
+
+  return { dimScores, overall, overallLevel };
+}
+
+function getArchetype(dims) {
+  const s = dims.map(d => d.level);
+  const avg = s.reduce((a, b) => a + b, 0) / s.length;
+  const maxL = Math.max(...s);
+  const minL = Math.min(...s);
+
+  // "The Talented Island" - generally low, no strong area
+  if (avg <= 2.2 && maxL <= 3) {
+    return {
+      name: 'The Talented Island',
+      desc: 'Your designers are doing their best in a structure that doesn\u2019t fully support them. There\u2019s talent, but no system to leverage it. The biggest risk: your best people leave for organizations that give design a real seat.'
+    };
+  }
+  // "The One-Person Show" - Growth Capacity is lowest, some dimensions are decent
+  if (dims[4].level <= 2 && maxL >= 3 && (dims[0].level >= 3 || dims[2].level >= 3)) {
+    return {
+      name: 'The One-Person Show',
+      desc: 'One or two individuals have built real influence through sheer determination, but nothing is sustainable without them. If they leave, it all regresses. The priority: codify what they know and build structural support.'
+    };
+  }
+  // "The Process Machine" - strong ops and team, weak strategy/reputation
+  if (dims[2].level >= 3 && dims[1].level >= 3 && dims[0].level <= 2) {
+    return {
+      name: 'The Process Machine',
+      desc: 'Your internal design operations are solid, but design still isn\u2019t influencing strategy. You\u2019ve built the machine\u2014now it needs a voice at the table to drive real business impact.'
+    };
+  }
+  // "Almost There" - generally strong, one weak spot
+  if (avg >= 3.5 && minL <= 2) {
+    return {
+      name: 'Almost There',
+      desc: 'Your design function is mature in most areas, but there\u2019s one critical gap holding you back from strategic-level impact. Fix that one dimension and you unlock the next stage.'
+    };
+  }
+  // "Design-Led" - everything is high
+  if (avg >= 4) {
+    return {
+      name: 'Design-Led Organization',
+      desc: 'Design is deeply woven into how your company thinks and builds. This is rare and valuable. Your challenge now: maintain this standard as you scale, and share what you\u2019ve learned with the industry.'
+    };
+  }
+  // Default / "The Growing Function"
+  return {
+    name: 'The Growing Function',
+    desc: 'Design has gained some traction and respect, but it\u2019s still fragile. You\u2019re past the early stage\u2014now the question is whether you invest in the structural support to make it stick.'
+  };
+}
+
+function getRecommendation(dims) {
+  const weakest = dims.reduce((min, d) => d.level < min.level ? d : min, dims[0]);
+  const recs = {
+    'Strategic Influence': 'Start including your most senior designer in product discovery sessions before requirements are written. This single change creates more strategic impact than any process improvement.',
+    'Team Architecture': 'Audit your design org structure: who does design report to, and are they empowered to make decisions? If your most senior designer is an IC with no authority, that\u2019s your bottleneck.',
+    'Operational Excellence': 'Pick one operational gap\u2014design system, handoff process, or research cadence\u2014and fix it properly. Don\u2019t try to solve everything at once. A single well-running system builds momentum.',
+    'Cross-Functional Reputation': 'Invite your CTO or VP Product to observe a design review session. Let them see the thinking behind the work. Reputation changes when people witness the process, not just the output.',
+    'Growth Capacity': 'Document your design team\u2019s strategy on one page: where are we, where are we going, and how will we get there. If you can\u2019t write it down, your team can\u2019t align to it.'
+  };
+  return { dimension: weakest.name, text: recs[weakest.name] || recs['Strategic Influence'] };
+}
+
+// ═══════════════════════════════════
+//  RADAR CHART (Canvas)
+// ═══════════════════════════════════
+function drawRadar(dimScores) {
+  const canvas = document.getElementById('radarChart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const size = 400;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.style.width = size + 'px';
+  canvas.style.height = size + 'px';
+  ctx.scale(dpr, dpr);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = 155;
+  const n = 5;
+  const angleStep = (2 * Math.PI) / n;
+  const startAngle = -Math.PI / 2;
+
+  // Grid rings
+  for (let ring = 1; ring <= 5; ring++) {
+    const r = (ring / 5) * maxR;
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const angle = startAngle + i * angleStep;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Axis lines
+  for (let i = 0; i < n; i++) {
+    const angle = startAngle + i * angleStep;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Data polygon
+  const values = dimScores.map(d => d.level);
+  ctx.beginPath();
+  values.forEach((v, i) => {
+    const r = (v / 5) * maxR;
+    const angle = startAngle + i * angleStep;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(108, 92, 231, 0.2)';
+  ctx.fill();
+  ctx.strokeStyle = '#6C5CE7';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Data dots
+  values.forEach((v, i) => {
+    const r = (v / 5) * maxR;
+    const angle = startAngle + i * angleStep;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#6C5CE7';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, 2 * Math.PI);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+  });
+
+  // Labels
+  const labels = ['Strategic\nInfluence', 'Team\nArchitecture', 'Operational\nExcellence', 'Cross-Functional\nReputation', 'Growth\nCapacity'];
+  ctx.fillStyle = '#8888A0';
+  ctx.font = '500 11px Inter, sans-serif';
+  ctx.textAlign = 'center';
+
+  labels.forEach((label, i) => {
+    const r = maxR + 30;
+    const angle = startAngle + i * angleStep;
+    let x = cx + r * Math.cos(angle);
+    let y = cy + r * Math.sin(angle);
+
+    const lines = label.split('\n');
+    lines.forEach((line, li) => {
+      ctx.fillText(line, x, y + li * 14);
+    });
+  });
+}
+
+// ═══════════════════════════════════
+//  SUBMIT & SHOW RESULTS
+// ═══════════════════════════════════
+function submitSurvey() {
+  const { dimScores, overall, overallLevel } = computeScores();
+  const archetype = getArchetype(dimScores);
+  const rec = getRecommendation(dimScores);
+  const strongest = dimScores.reduce((max, d) => d.level > max.level ? d : max, dimScores[0]);
+  const weakest = dimScores.reduce((min, d) => d.level < min.level ? d : min, dimScores[0]);
+
+  const levelClass = `level-${overallLevel}`;
+  const levelName = levelNames[overallLevel - 1];
+  const levelDesc = levelDescriptions[overallLevel - 1];
+
+  const container = document.getElementById('results');
+  container.innerHTML = `
+    <div class="results-header">
+      <div class="logo"><span></span> MISSING LAYER <span></span></div>
+      <div class="score-display">
+        <span class="score-number">${overall.toFixed(1)}</span>
+        <span class="score-max">/ 5</span>
+      </div>
+      <div class="maturity-level-badge ${levelClass}">${levelName}</div>
+      <p class="results-summary">\u201C${levelDesc}\u201D</p>
+    </div>
+
+    <div class="chart-section">
+      <div class="radar-wrapper">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="archetype-card">
+      <h3>Your Profile</h3>
+      <div class="archetype-name">${archetype.name}</div>
+      <p>${archetype.desc}</p>
+    </div>
+
+    <div class="dimensions-grid">
+      ${dimScores.map((d, i) => {
+        const pct = (d.level / 5) * 100;
+        const lvlName = levelNames[d.level - 1];
+        const lvlClass = `level-${d.level}`;
+        return `
+          <div class="dim-card">
+            <div class="dim-card-header">
+              <h3>${d.name}</h3>
+              <span class="dim-level ${lvlClass}">${d.level}/5 ${lvlName}</span>
+            </div>
+            <div class="dim-bar">
+              <div class="dim-bar-fill" style="width:${pct}%;background:${dimensionColors[i]}"></div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="insight-row">
+      <div class="insight-card strength">
+        <div class="label">Strongest Dimension</div>
+        <div class="value">${strongest.name}</div>
+        <p>Level ${strongest.level} \u2014 ${levelNames[strongest.level - 1]}. This is your foundation. Build on it.</p>
+      </div>
+      <div class="insight-card weakness">
+        <div class="label">Biggest Gap</div>
+        <div class="value">${weakest.name}</div>
+        <p>Level ${weakest.level} \u2014 ${levelNames[weakest.level - 1]}. This is the highest-leverage area to improve.</p>
+      </div>
+    </div>
+
+    <div class="recommendation-card">
+      <div class="label">#1 Recommendation</div>
+      <p>${rec.text}</p>
+    </div>
+
+    <div class="cta-section">
+      <h3>What\u2019s Next?</h3>
+      <p>Your assessment is a starting point. Let us help you build the roadmap.</p>
+      <div class="cta-cards">
+        <a class="cta-card" onclick="openEmailModal()">
+          <h4>Get Your Full PDF Report</h4>
+          <p>Detailed breakdown with personalized recommendations</p>
+        </a>
+        <a class="cta-card primary" href="#" target="_blank">
+          <h4>Book a Free Diagnostic Call</h4>
+          <p>30 minutes with a Missing Layer strategist</p>
+        </a>
+      </div>
+    </div>
+
+    <div class="results-footer">
+      <p>&copy; ${new Date().getFullYear()} Missing Layer &middot; Design leadership for scale-ups</p>
+    </div>
+  `;
+
+  document.getElementById('survey').style.display = 'none';
+  container.style.display = 'block';
+  window.scrollTo(0, 0);
+
+  // Draw radar chart
+  setTimeout(() => drawRadar(dimScores), 100);
+}
+
+// ═══════════════════════════════════
+//  EMAIL MODAL
+// ═══════════════════════════════════
+function openEmailModal() {
+  document.getElementById('emailModal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('emailModal').classList.remove('active');
+}
+function submitEmail() {
+  const email = document.getElementById('emailInput').value;
+  if (!email || !email.includes('@')) {
+    document.getElementById('emailInput').style.borderColor = '#E17055';
+    return;
+  }
+  // In production: send to backend/CRM
+  console.log('Lead captured:', email);
+  closeModal();
+  alert('Thanks! We\u2019ll send your detailed report shortly.');
+}
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+buildSlides();
+</script>
+</body>
+</html>
